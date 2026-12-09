@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: local-business-directory
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: local_business_directory
+
+server:
+  port: 8080
