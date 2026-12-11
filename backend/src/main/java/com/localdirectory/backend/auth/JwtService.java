@@ -1,11 +1,14 @@
 package com.localdirectory.backend.auth;
 
 import com.localdirectory.backend.user.User;
+
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import io.jsonwebtoken.Claims;
 
 import javax.crypto.SecretKey;
 import java.time.Duration;
@@ -41,5 +44,13 @@ public class JwtService {
 
     public long lifetimeSeconds() {
         return lifetime.toSeconds();
+    }
+        /** Verifies signature and expiry. Throws JwtException if the token is invalid or expired. */
+    public Claims parse(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
