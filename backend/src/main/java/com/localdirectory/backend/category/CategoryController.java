@@ -1,13 +1,19 @@
 package com.localdirectory.backend.category;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/categories")
+@RequestMapping("/api/v1")
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -16,8 +22,20 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    @GetMapping
+    @GetMapping("/categories")
     public List<CategoryResponse> list() {
         return categoryService.listActive();
+    }
+
+    @GetMapping("/categories/{slug}")
+    public CategoryResponse getBySlug(@PathVariable String slug) {
+        return categoryService.getBySlug(slug);
+    }
+
+    // TEMPORARY: this must be ADMIN-only. It is open until Spring Security arrives in Phase 4.
+    @PostMapping("/admin/categories")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryResponse create(@Valid @RequestBody CategoryRequest request) {
+        return categoryService.create(request);
     }
 }
