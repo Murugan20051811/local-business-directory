@@ -1,10 +1,12 @@
 spring:
   application:
     name: local-business-directory
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: local_business_directory
   data:
     mongodb:
-      uri: ${MONGODB_URI}
-      database: local_business_directory
+      auto-index-creation: true
 
 server:
   port: 8080
