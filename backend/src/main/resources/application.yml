@@ -14,3 +14,6 @@ server:
 app:
   cors:
     allowed-origins: http://localhost:5173
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 60
