@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.TextCriteria;
 import org.springframework.data.mongodb.core.query.TextQuery;
 import org.springframework.stereotype.Service;
+import com.localdirectory.backend.exception.ResourceNotFoundException;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,6 +31,15 @@ public class PublicBusinessService {
 
     public PublicBusinessService(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
+    }
+
+    public BusinessDetail getPublic(String id) {
+        Business business = mongoTemplate.findOne(
+                new Query(publicOnly().and("id").is(id)), Business.class);
+        if (business == null) {
+            throw new ResourceNotFoundException("Business not found");
+        }
+        return BusinessDetail.from(business, Instant.now());
     }
 
     public PageResponse<BusinessSummary> search(BusinessFilter filter, int page, int size) {

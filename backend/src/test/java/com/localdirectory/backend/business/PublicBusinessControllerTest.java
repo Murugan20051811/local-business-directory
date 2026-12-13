@@ -5,6 +5,7 @@ import com.localdirectory.backend.common.PageResponse;
 import com.localdirectory.backend.config.SecurityConfig;
 import com.localdirectory.backend.config.SecurityErrorHandler;
 import com.localdirectory.backend.exception.BadRequestException;
+import com.localdirectory.backend.exception.ResourceNotFoundException;
 import com.localdirectory.backend.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -113,6 +114,27 @@ class PublicBusinessControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Campus Bites"))
                 .andExpect(jsonPath("$[0].city").value("Chennai"));
+    }
+
+@Test
+    void detail_isPublic() throws Exception {
+        when(publicBusinessService.getPublic("b1")).thenReturn(new BusinessDetail(
+                "b1", "Campus Bites", "desc", "restaurants", List.of(), null, 13.0, 80.0,
+                null, null, null, 2, List.of(), List.of(), 0.0, 0, false));
+
+        mockMvc.perform(get(URL + "/b1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Campus Bites"))
+                .andExpect(jsonPath("$.status").doesNotExist())
+                .andExpect(jsonPath("$.ownerId").doesNotExist());
+    }
+
+    @Test
+    void detail_returns404WhenNotPublic() throws Exception {
+        when(publicBusinessService.getPublic("b2")).thenThrow(new ResourceNotFoundException("Business not found"));
+
+        mockMvc.perform(get(URL + "/b2"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

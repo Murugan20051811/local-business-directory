@@ -2,9 +2,11 @@ package com.localdirectory.backend.business;
 
 import com.localdirectory.backend.common.PageResponse;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -16,6 +18,11 @@ public class PublicBusinessController {
 
     public PublicBusinessController(PublicBusinessService publicBusinessService) {
         this.publicBusinessService = publicBusinessService;
+    }
+
+    @GetMapping("/{id}")
+    public BusinessDetail getOne(@PathVariable String id) {
+        return publicBusinessService.getPublic(id);
     }
 
     @GetMapping

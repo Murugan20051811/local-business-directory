@@ -1,6 +1,8 @@
 package com.localdirectory.backend.business;
 
 import com.localdirectory.backend.exception.BadRequestException;
+import com.localdirectory.backend.exception.ResourceNotFoundException;
+
 import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
+
 
 import java.time.Instant;
 import java.util.List;
@@ -50,6 +54,33 @@ class PublicBusinessServiceTest {
     @Test
     void normalizeText_stripsOperatorsAndCollapsesSpaces() {
         assertThat(PublicBusinessService.normalizeText("  \"campus\"   -bites  ")).isEqualTo("campus bites");
+    }
+
+    @Test
+    void getPublic_returns404WhenNothingMatches() {
+        when(mongoTemplate.findOne(any(Query.class), eq(Business.class))).thenReturn(null);
+
+        assertThatThrownBy(() -> service.getPublic("nope"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void getPublic_queryContainsThePublicRuleAndTheId() {
+        Business b = new Business();
+        b.setId("b1");
+        b.setName("Campus Bites");
+        b.setCoordinates(13.0102, 80.2354);
+        when(mongoTemplate.findOne(any(Query.class), eq(Business.class))).thenReturn(b);
+
+        BusinessDetail detail = service.getPublic("b1");
+
+        ArgumentCaptor<Query> captor = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).findOne(captor.capture(), eq(Business.class));
+        Document q = captor.getValue().getQueryObject();
+        assertThat(q.get("status")).isEqualTo(BusinessStatus.APPROVED);
+        assertThat(q.get("active")).isEqualTo(true);
+        assertThat(detail.latitude()).isEqualTo(13.0102);
+        assertThat(detail.longitude()).isEqualTo(80.2354);
     }
 
     @Test
