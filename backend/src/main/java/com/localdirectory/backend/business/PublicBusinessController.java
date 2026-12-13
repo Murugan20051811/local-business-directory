@@ -17,8 +17,14 @@ public class PublicBusinessController {
     }
 
     @GetMapping
-    public PageResponse<BusinessSummary> search(@RequestParam(defaultValue = "0") int page,
+    public PageResponse<BusinessSummary> search(@RequestParam(required = false) String category,
+                                                @RequestParam(required = false) Integer minPrice,
+                                                @RequestParam(required = false) Integer maxPrice,
+                                                @RequestParam(required = false) Double minRating,
+                                                @RequestParam(defaultValue = "false") boolean studentDiscount,
+                                                @RequestParam(defaultValue = "0") int page,
                                                 @RequestParam(defaultValue = "20") int size) {
-        return publicBusinessService.search(page, size);
+        BusinessFilter filter = new BusinessFilter(category, minPrice, maxPrice, minRating, studentDiscount);
+        return publicBusinessService.search(filter, page, size);
     }
 }
