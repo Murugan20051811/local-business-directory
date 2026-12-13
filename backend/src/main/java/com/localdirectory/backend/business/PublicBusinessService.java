@@ -104,7 +104,7 @@ public class PublicBusinessService {
         if (q == null) {
             return null;
         }
-        String cleaned = q.replaceAll("[^\\p{L}\\p{N} ]", " ").trim().replaceAll("\\s+", " ");
+        String cleaned = q.replaceAll("[^\\p{L}\\p{M}\\p{N} ]", " ").trim().replaceAll("\\s+", " ");
         return cleaned.isEmpty() ? null : cleaned;
     }
 
