@@ -28,6 +28,11 @@ public class BusinessService {
     private final BusinessRepository businessRepository;
     private final CategoryRepository categoryRepository;
 
+            /** Trims and collapses runs of whitespace: "  Campus   Bites " becomes "Campus Bites". */
+    private static String clean(String value) {
+        return value == null ? null : value.trim().replaceAll("\\s+", " ");
+    }
+
     public BusinessService(BusinessRepository businessRepository, CategoryRepository categoryRepository) {
         this.businessRepository = businessRepository;
         this.categoryRepository = categoryRepository;
@@ -134,15 +139,15 @@ public class BusinessService {
                 .filter(Category::isActive)
                 .orElseThrow(() -> new BadRequestException("Unknown category: " + request.categorySlug()));
 
-        business.setName(request.name().trim());
+                business.setName(clean(request.name()));
         business.setDescription(request.description());
         business.setCategorySlug(category.getSlug());
         business.setTags(normalizeTags(request.tags()));
         business.setAddress(new Address(
-                request.address().street().trim(),
-                request.address().city().trim(),
+                clean(request.address().street()),
+                clean(request.address().city()),
                 request.address().state(),
-                request.address().postalCode().trim()));
+                clean(request.address().postalCode())));
         business.setCoordinates(request.latitude(), request.longitude());
         business.setPhone(request.phone());
         business.setEmail(request.email());

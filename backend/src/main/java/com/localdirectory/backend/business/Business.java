@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.index.GeoSpatialIndexed;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.index.TextIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.Version;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -22,6 +23,11 @@ import java.util.Locale;
         def = "{'status': 1, 'active': 1, 'categorySlug': 1, 'averageRating': -1}"
 )
 public class Business {
+
+    @Version
+    private Long version;
+
+    public Long getVersion() { return version; }
 
     @Id
     private String id;
