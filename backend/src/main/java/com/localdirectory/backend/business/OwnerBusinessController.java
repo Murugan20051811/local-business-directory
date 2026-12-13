@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 @RestController
 @RequestMapping("/api/v1/owner/businesses")
@@ -22,6 +24,20 @@ public class OwnerBusinessController {
 
     public OwnerBusinessController(BusinessService businessService) {
         this.businessService = businessService;
+    }
+
+    @PatchMapping("/{id}/active")
+    public OwnerBusinessResponse setActive(@AuthenticationPrincipal User owner,
+                                           @PathVariable String id,
+                                           @Valid @RequestBody ActiveRequest request) {
+        return businessService.setActive(owner, id, request.active());
+    }
+
+    @PutMapping("/{id}")
+    public OwnerBusinessResponse update(@AuthenticationPrincipal User owner,
+                                        @PathVariable String id,
+                                        @Valid @RequestBody BusinessRequest request) {
+        return businessService.update(owner, id, request);
     }
 
     @PostMapping

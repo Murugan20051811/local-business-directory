@@ -33,6 +33,69 @@ public class BusinessService {
         this.categoryRepository = categoryRepository;
     }
 
+    public OwnerBusinessResponse setActive(User owner, String id, boolean active) {
+        Business business = findOwned(owner, id);
+        business.setActive(active);
+        return OwnerBusinessResponse.from(businessRepository.save(business));
+    }
+
+        /** About 22 metres. Smaller pin movements are not treated as "moving the business". */
+    private static final double MOVE_THRESHOLD_DEGREES = 0.0002;
+
+    public OwnerBusinessResponse update(User owner, String id, BusinessRequest request) {
+        Business business = findOwned(owner, id);
+
+        if (business.getStatus() == BusinessStatus.SUSPENDED) {
+            throw new ConflictException("This listing is suspended and cannot be edited");
+        }
+
+        // Must run BEFORE applyRequest, which overwrites the old values.
+        boolean criticalChange = changesCriticalFields(business, request);
+
+        applyRequest(business, request);
+
+        if (business.getStatus() == BusinessStatus.REJECTED) {
+            business.setStatus(BusinessStatus.PENDING);   // resubmitted for review
+            business.setRejectionReason(null);
+        } else if (business.getStatus() == BusinessStatus.APPROVED && criticalChange) {
+            business.setStatus(BusinessStatus.PENDING);   // needs a fresh look
+        }
+
+        return OwnerBusinessResponse.from(businessRepository.save(business));
+    }
+
+    static boolean changesCriticalFields(Business current, BusinessRequest request) {
+        if (!same(current.getName(), request.name())) {
+            return true;
+        }
+        if (!Objects.equals(current.getCategorySlug(), request.categorySlug())) {
+            return true;
+        }
+        Address address = current.getAddress();
+        BusinessRequest.AddressRequest newAddress = request.address();
+        if (address == null
+                || !same(address.street(), newAddress.street())
+                || !same(address.city(), newAddress.city())
+                || !same(address.postalCode(), newAddress.postalCode())) {
+            return true;
+        }
+        // GeoJsonPoint: x = longitude, y = latitude
+        double latDiff = Math.abs(current.getLocation().getY() - request.latitude());
+        double lngDiff = Math.abs(current.getLocation().getX() - request.longitude());
+        return latDiff > MOVE_THRESHOLD_DEGREES || lngDiff > MOVE_THRESHOLD_DEGREES;
+    }
+
+    private static boolean same(String a, String b) {
+        return normalize(a).equals(normalize(b));
+    }
+
+    private static String normalize(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+
     public OwnerBusinessResponse create(User owner, BusinessRequest request) {
         if (businessRepository.countByOwnerId(owner.getId()) >= MAX_LISTINGS_PER_OWNER) {
             throw new ConflictException("You can have at most " + MAX_LISTINGS_PER_OWNER + " listings");
