@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
@@ -26,13 +27,19 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleBadParameter(MethodArgumentTypeMismatchException ex,
-                                                       HttpServletRequest request) {
+            HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'", request, Map.of());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
+                                                           HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Missing parameter '" + ex.getParameterName() + "'", request, Map.of());
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ApiError> handleConflictingUpdate(OptimisticLockingFailureException ex,
-                                                            HttpServletRequest request) {
+            HttpServletRequest request) {
         return build(HttpStatus.CONFLICT,
                 "This item was changed by someone else. Reload and try again.", request, Map.of());
     }
@@ -62,7 +69,10 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, Map.of());
     }
 
-    /** Safety net: the unique index rejected a duplicate that the service check missed (a race). */
+    /**
+     * Safety net: the unique index rejected a duplicate that the service check
+     * missed (a race).
+     */
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ApiError> handleDuplicateKey(DuplicateKeyException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "A record with the same unique value already exists", request, Map.of());
@@ -77,23 +87,26 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
+            HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Request body is missing or malformed JSON", request, Map.of());
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ApiError> handleWrongMethod(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiError> handleWrongMethod(HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request) {
         return build(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not supported for this URL", request, Map.of());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again later.", request, Map.of());
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again later.", request,
+                Map.of());
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message,
-                                           HttpServletRequest request, Map<String, String> fieldErrors) {
+            HttpServletRequest request, Map<String, String> fieldErrors) {
         ApiError body = new ApiError(
                 Instant.now(), status.value(), status.getReasonPhrase(),
                 message, request.getRequestURI(), fieldErrors);
