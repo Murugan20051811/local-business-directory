@@ -5,9 +5,11 @@ import com.localdirectory.backend.user.User;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -37,5 +39,18 @@ public class ReviewController {
                                  @PathVariable String businessId,
                                  @Valid @RequestBody ReviewRequest request) {
         return reviewService.create(user, businessId, request);
+    }
+
+    @PutMapping("/reviews/{reviewId}")
+    public ReviewResponse update(@AuthenticationPrincipal User user,
+                                 @PathVariable String reviewId,
+                                 @Valid @RequestBody ReviewRequest request) {
+        return reviewService.update(user, reviewId, request);
+    }
+
+    @DeleteMapping("/reviews/{reviewId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal User user, @PathVariable String reviewId) {
+        reviewService.delete(user, reviewId);
     }
 }

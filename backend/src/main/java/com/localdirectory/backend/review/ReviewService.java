@@ -60,6 +60,24 @@ public class ReviewService {
         return PageResponse.of(result);
     }
 
+    public ReviewResponse update(User user, String reviewId, ReviewRequest request) {
+        Review review = findMine(user, reviewId);
+        review.setRating(request.rating());
+        review.setComment(cleanComment(request.comment()));
+        return ReviewResponse.from(reviewRepository.save(review));
+    }
+
+    public void delete(User user, String reviewId) {
+        reviewRepository.delete(findMine(user, reviewId));
+    }
+
+    /** Someone else's review looks like it does not exist. */
+    Review findMine(User user, String reviewId) {
+        return reviewRepository.findById(reviewId)
+                .filter(r -> r.getUserId().equals(user.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
+    }
+
     /** A business that is not public looks like it does not exist. */
     Business findPublicBusiness(String businessId) {
         return businessRepository.findById(businessId)
