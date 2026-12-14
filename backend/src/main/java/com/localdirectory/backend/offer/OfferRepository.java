@@ -9,6 +9,8 @@ public interface OfferRepository extends MongoRepository<Offer, String> {
 
     List<Offer> findByBusinessIdOrderByEndDateDesc(String businessId);
 
+    long countByBusinessId(String businessId);
+
     /** Used to recompute Business.studentDiscountValidUntil after any offer change. */
     List<Offer> findByBusinessIdAndActiveTrueAndStudentOnlyTrueAndEndDateAfter(
             String businessId, Instant now);
