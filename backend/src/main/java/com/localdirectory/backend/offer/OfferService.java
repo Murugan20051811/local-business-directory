@@ -18,10 +18,13 @@ public class OfferService {
 
     private final OfferRepository offerRepository;
     private final BusinessRepository businessRepository;
+    private final StudentDiscountService studentDiscountService;
 
-    public OfferService(OfferRepository offerRepository, BusinessRepository businessRepository) {
+    public OfferService(OfferRepository offerRepository, BusinessRepository businessRepository,
+                        StudentDiscountService studentDiscountService) {
         this.offerRepository = offerRepository;
         this.businessRepository = businessRepository;
+        this.studentDiscountService = studentDiscountService;
     }
 
     public OfferResponse create(User owner, String businessId, OfferRequest request) {
@@ -36,7 +39,9 @@ public class OfferService {
         Offer offer = new Offer();
         offer.setBusinessId(business.getId());
         apply(offer, request);
-        return OfferResponse.from(offerRepository.save(offer), now);
+        Offer saved = offerRepository.save(offer);
+        studentDiscountService.recompute(business.getId());
+        return OfferResponse.from(saved, now);
     }
 
     public List<OfferResponse> listForOwner(User owner, String businessId) {
@@ -51,17 +56,23 @@ public class OfferService {
         Offer offer = findOwnedOffer(owner, offerId);
         validateDates(request, Instant.now(), false);
         apply(offer, request);
-        return OfferResponse.from(offerRepository.save(offer), Instant.now());
+        Offer saved = offerRepository.save(offer);
+        studentDiscountService.recompute(saved.getBusinessId());
+        return OfferResponse.from(saved, Instant.now());
     }
 
     public OfferResponse setActive(User owner, String offerId, boolean active) {
         Offer offer = findOwnedOffer(owner, offerId);
         offer.setActive(active);
-        return OfferResponse.from(offerRepository.save(offer), Instant.now());
+        Offer saved = offerRepository.save(offer);
+        studentDiscountService.recompute(saved.getBusinessId());
+        return OfferResponse.from(saved, Instant.now());
     }
 
     public void delete(User owner, String offerId) {
-        offerRepository.delete(findOwnedOffer(owner, offerId));
+        Offer offer = findOwnedOffer(owner, offerId);
+        offerRepository.delete(offer);
+        studentDiscountService.recompute(offer.getBusinessId());
     }
 
     /** An offer on someone else's business looks like it does not exist. */
