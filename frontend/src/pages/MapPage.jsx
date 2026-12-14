@@ -36,7 +36,7 @@ export default function MapPage() {
   const { loading, error, items } = useNearby(center, radiusKm);
 
   return (
-    <main style={{ padding: "1rem", fontFamily: "sans-serif", maxWidth: 1100, margin: "0 auto" }}>
+      <div>
       <h1>Businesses near you</h1>
 
       <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
@@ -94,6 +94,6 @@ export default function MapPage() {
           </ul>
         </section>
       </div>
-    </main>
+     </div>
   );
 }
