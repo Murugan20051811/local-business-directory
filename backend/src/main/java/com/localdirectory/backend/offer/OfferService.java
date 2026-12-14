@@ -47,6 +47,36 @@ public class OfferService {
                 .toList();
     }
 
+    public OfferResponse update(User owner, String offerId, OfferRequest request) {
+        Offer offer = findOwnedOffer(owner, offerId);
+        validateDates(request, Instant.now(), false);
+        apply(offer, request);
+        return OfferResponse.from(offerRepository.save(offer), Instant.now());
+    }
+
+    public OfferResponse setActive(User owner, String offerId, boolean active) {
+        Offer offer = findOwnedOffer(owner, offerId);
+        offer.setActive(active);
+        return OfferResponse.from(offerRepository.save(offer), Instant.now());
+    }
+
+    public void delete(User owner, String offerId) {
+        offerRepository.delete(findOwnedOffer(owner, offerId));
+    }
+
+    /** An offer on someone else's business looks like it does not exist. */
+    Offer findOwnedOffer(User owner, String offerId) {
+        Offer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Offer not found"));
+        boolean owns = businessRepository.findById(offer.getBusinessId())
+                .map(b -> owner.getId().equals(b.getOwnerId()))
+                .orElse(false);
+        if (!owns) {
+            throw new ResourceNotFoundException("Offer not found");
+        }
+        return offer;
+    }
+
     /** Someone else's business looks like it does not exist. */
     Business findOwnedBusiness(User owner, String businessId) {
         return businessRepository.findById(businessId)
