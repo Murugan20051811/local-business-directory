@@ -53,4 +53,11 @@ public class ReviewController {
     public void delete(@AuthenticationPrincipal User user, @PathVariable String reviewId) {
         reviewService.delete(user, reviewId);
     }
+
+    @PutMapping("/reviews/{reviewId}/reply")
+    public ReviewResponse reply(@AuthenticationPrincipal User owner,
+                                @PathVariable String reviewId,
+                                @Valid @RequestBody ReplyRequest request) {
+        return reviewService.reply(owner, reviewId, request);
+    }
 }

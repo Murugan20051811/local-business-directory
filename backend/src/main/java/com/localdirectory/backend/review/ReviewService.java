@@ -13,6 +13,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+
 @Service
 public class ReviewService {
 
@@ -78,6 +80,21 @@ public class ReviewService {
         Review review = findMine(user, reviewId);
         reviewRepository.delete(review);
         ratingService.recalculate(review.getBusinessId());
+    }
+
+    public ReviewResponse reply(User owner, String reviewId, ReplyRequest request) {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
+
+        boolean ownsBusiness = businessRepository.findById(review.getBusinessId())
+                .map(b -> owner.getId().equals(b.getOwnerId()))
+                .orElse(false);
+        if (!ownsBusiness) {
+            throw new ResourceNotFoundException("Review not found");
+        }
+
+        review.setOwnerReply(new OwnerReply(request.text().trim(), Instant.now()));
+        return ReviewResponse.from(reviewRepository.save(review));
     }
 
     /** Someone else's review looks like it does not exist. */
