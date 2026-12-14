@@ -3,13 +3,20 @@ package com.localdirectory.backend.review;
 import com.localdirectory.backend.business.Business;
 import com.localdirectory.backend.business.BusinessRepository;
 import com.localdirectory.backend.business.BusinessStatus;
+import com.localdirectory.backend.common.PageResponse;
 import com.localdirectory.backend.exception.ConflictException;
 import com.localdirectory.backend.exception.ResourceNotFoundException;
 import com.localdirectory.backend.user.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ReviewService {
+
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final ReviewRepository reviewRepository;
     private final BusinessRepository businessRepository;
@@ -37,6 +44,20 @@ public class ReviewService {
         review.setComment(cleanComment(request.comment()));
 
         return ReviewResponse.from(reviewRepository.save(review));
+    }
+
+    public PageResponse<ReviewResponse> listForBusiness(String businessId, int page, int size) {
+        findPublicBusiness(businessId);
+
+        Pageable pageable = PageRequest.of(
+                Math.max(0, page),
+                Math.min(Math.max(1, size), MAX_PAGE_SIZE),
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id")));
+
+        Page<ReviewResponse> result = reviewRepository
+                .findByBusinessIdAndHiddenFalse(businessId, pageable)
+                .map(ReviewResponse::from);
+        return PageResponse.of(result);
     }
 
     /** A business that is not public looks like it does not exist. */
