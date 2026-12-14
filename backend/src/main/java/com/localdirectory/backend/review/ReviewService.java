@@ -20,10 +20,13 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final BusinessRepository businessRepository;
+    private final RatingService ratingService;
 
-    public ReviewService(ReviewRepository reviewRepository, BusinessRepository businessRepository) {
+    public ReviewService(ReviewRepository reviewRepository, BusinessRepository businessRepository,
+                         RatingService ratingService) {
         this.reviewRepository = reviewRepository;
         this.businessRepository = businessRepository;
+        this.ratingService = ratingService;
     }
 
     public ReviewResponse create(User user, String businessId, ReviewRequest request) {
@@ -43,7 +46,9 @@ public class ReviewService {
         review.setRating(request.rating());
         review.setComment(cleanComment(request.comment()));
 
-        return ReviewResponse.from(reviewRepository.save(review));
+        Review saved = reviewRepository.save(review);
+        ratingService.recalculate(businessId);
+        return ReviewResponse.from(saved);
     }
 
     public PageResponse<ReviewResponse> listForBusiness(String businessId, int page, int size) {
@@ -64,11 +69,15 @@ public class ReviewService {
         Review review = findMine(user, reviewId);
         review.setRating(request.rating());
         review.setComment(cleanComment(request.comment()));
-        return ReviewResponse.from(reviewRepository.save(review));
+        Review saved = reviewRepository.save(review);
+        ratingService.recalculate(saved.getBusinessId());
+        return ReviewResponse.from(saved);
     }
 
     public void delete(User user, String reviewId) {
-        reviewRepository.delete(findMine(user, reviewId));
+        Review review = findMine(user, reviewId);
+        reviewRepository.delete(review);
+        ratingService.recalculate(review.getBusinessId());
     }
 
     /** Someone else's review looks like it does not exist. */
