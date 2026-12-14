@@ -39,6 +39,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/v1/auth/**", "/api/v1/health", "/api/v1/ping").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/businesses/*/reviews").hasAnyRole("USER", "OWNER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/businesses", "/api/v1/businesses/**").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/owner/**").hasRole("OWNER")
