@@ -2,13 +2,17 @@ package com.localdirectory.backend.offer;
 
 import com.localdirectory.backend.business.Business;
 import com.localdirectory.backend.business.BusinessRepository;
+import com.localdirectory.backend.business.BusinessStatus;
 import com.localdirectory.backend.exception.BadRequestException;
 import com.localdirectory.backend.exception.ConflictException;
 import com.localdirectory.backend.exception.ResourceNotFoundException;
 import com.localdirectory.backend.user.User;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
+
 import java.time.Instant;
+
 import java.util.List;
 
 @Service
@@ -25,6 +29,27 @@ public class OfferService {
         this.offerRepository = offerRepository;
         this.businessRepository = businessRepository;
         this.studentDiscountService = studentDiscountService;
+    }
+
+    public List<PublicOfferResponse> listPublic(String businessId) {
+        businessRepository.findById(businessId)
+                .filter(b -> b.getStatus() == BusinessStatus.APPROVED && b.isActive())
+                .orElseThrow(() -> new ResourceNotFoundException("Business not found"));
+
+        Instant now = Instant.now();
+        return offerRepository.findByBusinessIdAndActiveTrue(businessId).stream()
+                .map(o -> PublicOfferResponse.from(o, now))
+                .sorted(Comparator.comparingInt((PublicOfferResponse p) -> rank(p.state()))
+                        .thenComparing(PublicOfferResponse::endDate))
+                .toList();
+    }
+
+    static int rank(OfferState state) {
+        return switch (state) {
+            case LIVE -> 0;
+            case UPCOMING -> 1;
+            default -> 2;
+        };
     }
 
     public OfferResponse create(User owner, String businessId, OfferRequest request) {
