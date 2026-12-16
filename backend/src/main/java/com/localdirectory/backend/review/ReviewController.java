@@ -33,6 +33,11 @@ public class ReviewController {
         return reviewService.listForBusiness(businessId, page, size);
     }
 
+    @GetMapping("/businesses/{businessId}/reviews/mine")
+    public ReviewResponse mine(@AuthenticationPrincipal User user, @PathVariable String businessId) {
+        return reviewService.getMine(user, businessId);
+    }
+
     @PostMapping("/businesses/{businessId}/reviews")
     @ResponseStatus(HttpStatus.CREATED)
     public ReviewResponse create(@AuthenticationPrincipal User user,

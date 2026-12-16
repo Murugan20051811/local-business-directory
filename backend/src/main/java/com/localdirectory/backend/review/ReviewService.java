@@ -31,6 +31,13 @@ public class ReviewService {
         this.ratingService = ratingService;
     }
 
+    public ReviewResponse getMine(User user, String businessId) {
+        findPublicBusiness(businessId);
+        return reviewRepository.findByBusinessIdAndUserId(businessId, user.getId())
+                .map(ReviewResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("You have not reviewed this business"));
+    }
+
     public ReviewResponse create(User user, String businessId, ReviewRequest request) {
         Business business = findPublicBusiness(businessId);
 

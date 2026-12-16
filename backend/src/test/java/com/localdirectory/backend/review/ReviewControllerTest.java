@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -102,5 +103,29 @@ class ReviewControllerTest {
         mockMvc.perform(put(url).with(as(Role.OWNER)).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\" \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.text").exists());
+    }
+
+    // ---- New in 11.2: "my review" ----
+
+    @Test
+    void mine_returns401WhenAnonymous() throws Exception {
+        mockMvc.perform(get(CREATE + "/mine"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void mine_returns403ForAdmin() throws Exception {
+        mockMvc.perform(get(CREATE + "/mine").with(as(Role.ADMIN)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void mine_returns200ForUser() throws Exception {
+        when(reviewService.getMine(any(User.class), any(String.class))).thenReturn(response());
+
+        mockMvc.perform(get(CREATE + "/mine").with(as(Role.USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("r1"))
+                .andExpect(jsonPath("$.userId").doesNotExist());
     }
 }
