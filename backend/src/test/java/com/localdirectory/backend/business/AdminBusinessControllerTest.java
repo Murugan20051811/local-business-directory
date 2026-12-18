@@ -48,6 +48,8 @@ class AdminBusinessControllerTest {
     @MockitoBean
     private AdminBusinessService adminBusinessService;
     @MockitoBean
+    private BusinessStatusNotifier businessStatusNotifier;
+    @MockitoBean
     private JwtService jwtService;
     @MockitoBean
     private UserRepository userRepository;

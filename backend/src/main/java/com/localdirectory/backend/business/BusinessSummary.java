@@ -16,7 +16,8 @@ public record BusinessSummary(
         double longitude) {
 
     public static BusinessSummary from(Business b, Instant now) {
-        String image = b.getImages().isEmpty() ? null : b.getImages().get(0).url();
+        String image = b.getImages() == null || b.getImages().isEmpty()
+                ? null : b.getImages().get(0).url();
         boolean discount = b.getStudentDiscountValidUntil() != null
                 && b.getStudentDiscountValidUntil().isAfter(now);
         String city = b.getAddress() == null ? null : b.getAddress().city();

@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import OfferList from "../components/OfferList";
-import ReviewList from "../components/ReviewList";
+import ReviewSection from "../components/ReviewSection";
 import useApiData from "../hooks/useApiData";
 import { fetchBusiness, fetchOffers } from "../services/businessApi";
 import { dayLabel, hoursText, sortedHours } from "../utils/hours";
 import { prettyCategory, priceSymbols } from "../utils/price";
+import ReportButton from "../components/ReportButton";
 
 function isWebLink(value) {
   return typeof value === "string" && /^https?:\/\//i.test(value);
@@ -12,7 +14,8 @@ function isWebLink(value) {
 
 export default function BusinessPage() {
   const { id } = useParams();
-  const business = useApiData(fetchBusiness, [id]);
+  const [reviewVersion, setReviewVersion] = useState(0);
+  const business = useApiData(fetchBusiness, [id], reviewVersion);
   const offers = useApiData(fetchOffers, [id]);
 
   if (business.loading) return <p role="status">Loading...</p>;
@@ -40,6 +43,7 @@ export default function BusinessPage() {
       <p><Link to="/">&larr; All businesses</Link></p>
 
       <h1>{b.name}</h1>
+      <ReportButton targetType="BUSINESS" targetId={b.id ?? id} />
       <p className="muted">
         {prettyCategory(b.categorySlug)}
         {priceSymbols(b.priceRange) && ` · ${priceSymbols(b.priceRange)}`}
@@ -49,6 +53,13 @@ export default function BusinessPage() {
       {b.studentDiscount && <span className="badge">Student discount</span>}
 
       {b.description && <p>{b.description}</p>}
+      {b.imageUrls?.length > 0 && (
+        <ul className="image-gallery" aria-label={`${b.name} photos`}>
+          {b.imageUrls.map((url) => (
+            <li key={url}><img src={url} alt={`Photo of ${b.name}`} loading="lazy" /></li>
+          ))}
+        </ul>
+      )}
 
       {b.tags?.length > 0 && (
         <ul className="tags" aria-label="Tags">
@@ -92,7 +103,11 @@ export default function BusinessPage() {
 
       <section>
         <h2>Reviews</h2>
-        <ReviewList key={id} businessId={id} />
+        <ReviewSection
+          key={id}
+          businessId={id}
+          onChanged={() => setReviewVersion((version) => version + 1)}
+        />
       </section>
     </article>
   );

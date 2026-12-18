@@ -1,6 +1,9 @@
 package com.localdirectory.backend.review;
 
 import com.localdirectory.backend.exception.ResourceNotFoundException;
+import com.localdirectory.backend.common.PageResponse;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,5 +24,11 @@ public class AdminReviewService {
         Review saved = reviewRepository.save(review);
         ratingService.recalculate(saved.getBusinessId());
         return ReviewResponse.from(saved);
+    }
+
+    public PageResponse<AdminReviewResponse> list(boolean hidden, int page, int size) {
+        var pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100),
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+        return PageResponse.of(reviewRepository.findByHidden(hidden, pageable).map(AdminReviewResponse::from));
     }
 }

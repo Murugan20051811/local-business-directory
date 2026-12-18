@@ -1,0 +1,149 @@
+{
+  "info": {
+    "_postman_id": "31a31e9e-4db4-4f4d-b3c6-40ddb4a6ae6e",
+    "name": "Local Business Directory API",
+    "description": "Set baseUrl and the role-specific token variables after logging in. No credentials are stored in this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "businessId", "value": "" },
+    { "key": "reviewId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "reportId", "value": "" },
+    { "key": "ownerToken", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"user@example.test\",\"password\":\"replace-me\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        { "name": "GET businesses", "request": { "method": "GET", "url": "{{baseUrl}}/businesses?page=0&size=20" } },
+        { "name": "GET business reviews", "request": { "method": "GET", "url": "{{baseUrl}}/businesses/{{businessId}}/reviews?page=0&size=20" } }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "POST report business",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"targetType\":\"BUSINESS\",\"targetId\":\"{{businessId}}\",\"reason\":\"Replace with a valid report reason\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "GET my profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Owner",
+      "item": [
+        {
+          "name": "GET owner dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/owner/dashboard"
+          }
+        },
+        {
+          "name": "GET owner businesses",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/owner/businesses?page=0&size=50"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "GET business approval queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/businesses?status=PENDING&page=0&size=20"
+          }
+        },
+        {
+          "name": "GET users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=0&size=50"
+          }
+        },
+        {
+          "name": "GET categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/categories"
+          }
+        },
+        {
+          "name": "GET reviews including hidden filter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/reviews?hidden=false&page=0&size=50"
+          }
+        },
+        {
+          "name": "GET open reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/reports?status=OPEN&page=0&size=50"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,10 +7,10 @@ export default function BusinessCard({ business }) {
   return (
     <li className="card">
       <Link to={`/businesses/${business.id}`} className="card-link">
-        <div className="card-image" aria-hidden="true">
+        <div className="card-image">
           {business.imageUrl
-            ? <img src={business.imageUrl} alt="" loading="lazy" />
-            : <span>{business.name.charAt(0).toUpperCase()}</span>}
+            ? <img src={business.imageUrl} alt={`Photo of ${business.name}`} loading="lazy" />
+            : <span aria-hidden="true">{business.name.charAt(0).toUpperCase()}</span>}
         </div>
         <div className="card-body">
           <h2 className="card-title">{business.name}</h2>

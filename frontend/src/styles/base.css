@@ -115,12 +115,17 @@ img {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   font: inherit;
   padding: var(--space-2) 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
+}
+
+.field textarea {
+  resize: vertical;
 }
 
 .button {
@@ -185,6 +190,217 @@ img {
 
 .muted {
   color: var(--color-muted);
+}
+
+.profile-details {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.profile-details dt {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.profile-details dd {
+  margin: 0;
+}
+
+.owner-area > h1 {
+  margin-bottom: var(--space-2);
+}
+
+.owner-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.owner-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-2);
+}
+
+.owner-metrics > div,
+.owner-status-counts li {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.owner-metrics dt {
+  color: var(--color-muted);
+}
+
+.owner-metrics dd {
+  margin: var(--space-1) 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.owner-status-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.owner-status-counts li,
+.owner-listing-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.owner-listings-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.owner-listing {
+  padding: var(--space-3);
+}
+
+.owner-listing-heading h3 {
+  margin: 0;
+}
+
+.offer-form {
+  margin-top: var(--space-3);
+}
+
+.owner-offers .offer h3 {
+  margin-top: 0;
+}
+
+.owner-listing .form-actions,
+.owner-offers .form-actions {
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: #e8edf5;
+  color: var(--color-primary-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-approved {
+  background: #e6f4ea;
+  color: #1e6b3a;
+}
+
+.status-rejected,
+.status-suspended {
+  background: #fdecea;
+  color: var(--color-danger);
+}
+
+.owner-active-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.admin-status-filter {
+  max-width: 240px;
+}
+
+.admin-business {
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.admin-business h3 {
+  margin-top: 0;
+}
+
+.admin-reason-form {
+  margin-top: var(--space-3);
+}
+
+.admin-reason-form textarea {
+  width: 100%;
+}
+
+.admin-category-form {
+  max-width: 520px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.report-form {
+  max-width: 420px;
+  margin-top: var(--space-2);
+}
+
+.report-form textarea {
+  width: 100%;
+}
+
+.image-uploader {
+  margin-top: var(--space-4);
+}
+
+.image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+}
+
+.image-gallery li {
+  min-width: 0;
+}
+
+.image-gallery img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.business-fieldset {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.business-hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.business-hours-row input[type="time"] {
+  font: inherit;
+  padding: var(--space-1);
+}
+
+.field-error {
+  color: var(--color-danger);
 }
 
 /* Card grid: one column on phones, more on wider screens */
@@ -366,6 +582,56 @@ img {
 
 .owner-reply p {
   margin: var(--space-1) 0 0;
+}
+
+.reply-form {
+  margin-top: var(--space-2);
+}
+
+.reply-form textarea {
+  width: 100%;
+}
+
+.review-reply-actions {
+  margin-top: var(--space-2);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.button-secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.button-danger {
+  background: var(--color-danger);
+}
+
+.rating-stars {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rating-star {
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-border);
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.rating-star-selected {
+  color: #b7791f;
 }
 
 @media (min-width: 640px) {

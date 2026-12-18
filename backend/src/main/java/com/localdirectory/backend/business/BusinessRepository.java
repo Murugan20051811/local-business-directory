@@ -10,7 +10,11 @@ public interface BusinessRepository extends MongoRepository<Business, String> {
 
     long countByOwnerId(String ownerId);
 
+    long countByOwnerIdAndStatus(String ownerId, BusinessStatus status);
+
     Page<Business> findByStatus(BusinessStatus status, Pageable pageable);
 
     long countByStatus(BusinessStatus status);
+
+    boolean existsByCategorySlug(String categorySlug);
 }

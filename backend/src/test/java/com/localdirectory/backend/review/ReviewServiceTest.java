@@ -3,6 +3,7 @@ package com.localdirectory.backend.review;
 import com.localdirectory.backend.business.Business;
 import com.localdirectory.backend.business.BusinessRepository;
 import com.localdirectory.backend.business.BusinessStatus;
+import com.localdirectory.backend.common.PageResponse;
 import com.localdirectory.backend.exception.ConflictException;
 import com.localdirectory.backend.exception.ResourceNotFoundException;
 import com.localdirectory.backend.user.User;
@@ -11,12 +12,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -100,6 +105,30 @@ class ReviewServiceTest {
     }
 
     @Test
+    void listForOwner_returnsReviewsForOwnBusiness() {
+        User ravi = new User();
+        ravi.setId("ravi");
+        when(businessRepository.findById("b1")).thenReturn(Optional.of(business(BusinessStatus.PENDING, true)));
+        when(reviewRepository.findByBusinessIdAndHiddenFalse(eq("b1"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(review("meena"))));
+
+        PageResponse<ReviewResponse> response = service.listForOwner(ravi, "b1", 0, 20);
+
+        assertThat(response.totalElements()).isEqualTo(1);
+        assertThat(response.content()).hasSize(1);
+    }
+
+    @Test
+    void listForOwner_returns404ForAnotherOwnersBusiness() {
+        when(businessRepository.findById("b1"))
+                .thenReturn(Optional.of(business(BusinessStatus.APPROVED, true)));
+
+        assertThatThrownBy(() -> service.listForOwner(asha, "b1", 0, 20))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(reviewRepository, never()).findByBusinessIdAndHiddenFalse(any(), any(Pageable.class));
+    }
+
+    @Test
     void update_changesOnlyRatingAndComment_andRecalculates() {
         Review r = review("asha");
         r.setHidden(true);
@@ -131,6 +160,16 @@ class ReviewServiceTest {
 
         verify(reviewRepository).delete(r);
         verify(ratingService).recalculate("b1");
+    }
+
+    @Test
+    void delete_returns404ForSomeoneElsesReview() {
+        when(reviewRepository.findById("r1")).thenReturn(Optional.of(review("meena")));
+
+        assertThatThrownBy(() -> service.delete(asha, "r1"))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(reviewRepository, never()).delete(any(Review.class));
+        verify(ratingService, never()).recalculate(any());
     }
 
     @Test

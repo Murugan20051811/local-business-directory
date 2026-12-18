@@ -33,6 +33,14 @@ public class ReviewController {
         return reviewService.listForBusiness(businessId, page, size);
     }
 
+    @GetMapping("/owner/businesses/{businessId}/reviews")
+    public PageResponse<ReviewResponse> listForOwner(@AuthenticationPrincipal User owner,
+                                                     @PathVariable String businessId,
+                                                     @RequestParam(defaultValue = "0") int page,
+                                                     @RequestParam(defaultValue = "20") int size) {
+        return reviewService.listForOwner(owner, businessId, page, size);
+    }
+
     @GetMapping("/businesses/{businessId}/reviews/mine")
     public ReviewResponse mine(@AuthenticationPrincipal User user, @PathVariable String businessId) {
         return reviewService.getMine(user, businessId);

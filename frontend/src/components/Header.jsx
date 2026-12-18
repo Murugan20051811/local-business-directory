@@ -40,6 +40,9 @@ export default function Header() {
           {isLoggedIn ? (
             <>
               <span className="nav-user">{user?.name} ({user?.role})</span>
+              {user?.role === "OWNER" && <NavLink to="/owner/listings">My listings</NavLink>}
+              {user?.role === "ADMIN" && <NavLink to="/admin">Admin</NavLink>}
+              <NavLink to="/profile">Profile</NavLink>
               <button
                 type="button"
                 className="link-button"

@@ -63,7 +63,7 @@ class CategoryControllerTest {
     @Test
     void list_isPublic_andReturns200() throws Exception {
         when(categoryService.listActive())
-                .thenReturn(List.of(new CategoryResponse("1", "Cafes", "cafes", "Coffee")));
+                .thenReturn(List.of(new CategoryResponse("1", "Cafes", "cafes", "Coffee", true)));
 
         mockMvc.perform(get("/api/v1/categories"))
                 .andExpect(status().isOk())
@@ -109,7 +109,7 @@ class CategoryControllerTest {
     @WithMockUser(roles = "ADMIN")
     void create_returns201ForAdmin() throws Exception {
         when(categoryService.create(any(CategoryRequest.class)))
-                .thenReturn(new CategoryResponse("1", "Cafes", "cafes", "Coffee"));
+                .thenReturn(new CategoryResponse("1", "Cafes", "cafes", "Coffee", true));
 
         mockMvc.perform(post(CREATE_URL)
                         .contentType(MediaType.APPLICATION_JSON)

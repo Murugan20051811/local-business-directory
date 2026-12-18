@@ -3,6 +3,8 @@ package com.localdirectory.backend.review;
 import com.localdirectory.backend.auth.JwtService;
 import com.localdirectory.backend.config.SecurityConfig;
 import com.localdirectory.backend.config.SecurityErrorHandler;
+import com.localdirectory.backend.common.PageResponse;
+import com.localdirectory.backend.exception.ResourceNotFoundException;
 import com.localdirectory.backend.user.Role;
 import com.localdirectory.backend.user.User;
 import com.localdirectory.backend.user.UserRepository;
@@ -22,11 +24,15 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -103,6 +109,15 @@ class ReviewControllerTest {
         mockMvc.perform(put(url).with(as(Role.OWNER)).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\" \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.text").exists());
+        mockMvc.perform(put(url).with(as(Role.OWNER)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"" + "x".repeat(1001) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.text").exists());
+
+        when(reviewService.reply(any(User.class), eq("r1"), any(ReplyRequest.class))).thenReturn(response());
+        mockMvc.perform(put(url).with(as(Role.OWNER)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("r1"));
     }
 
     // ---- New in 11.2: "my review" ----
@@ -127,5 +142,39 @@ class ReviewControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("r1"))
                 .andExpect(jsonPath("$.userId").doesNotExist());
+    }
+
+    @Test
+    void ownerReviewList_isOwnerOnlyAndReturnsPage() throws Exception {
+        String url = "/api/v1/owner/businesses/b1/reviews";
+        mockMvc.perform(get(url))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(url).with(as(Role.USER)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(url).with(as(Role.ADMIN)))
+                .andExpect(status().isForbidden());
+
+        when(reviewService.listForOwner(any(User.class), any(String.class), any(Integer.class), any(Integer.class)))
+                .thenReturn(new PageResponse<>(List.of(response()), 0, 20, 1, 1));
+        mockMvc.perform(get(url).with(as(Role.OWNER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value("r1"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void updateAndDelete_return404ForSomeoneElsesReview() throws Exception {
+        when(reviewService.update(any(User.class), eq("r1"), any(ReviewRequest.class)))
+                .thenThrow(new ResourceNotFoundException("Review not found"));
+        doThrow(new ResourceNotFoundException("Review not found"))
+                .when(reviewService).delete(any(User.class), eq("r1"));
+
+        mockMvc.perform(put("/api/v1/reviews/r1")
+                        .with(as(Role.USER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rating\":1}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/v1/reviews/r1").with(as(Role.USER)))
+                .andExpect(status().isNotFound());
     }
 }

@@ -32,7 +32,8 @@ public record OwnerBusinessResponse(
                 b.getId(), b.getName(), b.getDescription(), b.getCategorySlug(), b.getTags(),
                 b.getAddress(), b.getLocation().getY(), b.getLocation().getX(),
                 b.getPhone(), b.getEmail(), b.getWebsite(), b.getPriceRange(),
-                b.getHours(), b.getImages(), b.getStatus(), b.getRejectionReason(),
+                b.getHours(), b.getImages() == null ? List.of() : b.getImages(),
+                b.getStatus(), b.getRejectionReason(),
                 b.isActive(), b.getAverageRating(), b.getReviewCount(),
                 b.getCreatedAt(), b.getUpdatedAt());
     }

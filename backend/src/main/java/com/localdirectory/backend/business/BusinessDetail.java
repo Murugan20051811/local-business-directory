@@ -30,7 +30,7 @@ public record BusinessDetail(
                 b.getId(), b.getName(), b.getDescription(), b.getCategorySlug(), b.getTags(),
                 b.getAddress(), b.getLocation().getY(), b.getLocation().getX(),
                 b.getPhone(), b.getEmail(), b.getWebsite(), b.getPriceRange(), b.getHours(),
-                b.getImages().stream().map(BusinessImage::url).toList(),
+                b.getImages() == null ? List.of() : b.getImages().stream().map(BusinessImage::url).toList(),
                 b.getAverageRating(), b.getReviewCount(), discount);
     }
 }

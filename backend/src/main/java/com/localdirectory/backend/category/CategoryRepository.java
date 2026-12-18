@@ -11,5 +11,7 @@ public interface CategoryRepository extends MongoRepository<Category, String> {
 
     boolean existsBySlug(String slug);
 
+    boolean existsBySlugAndIdNot(String slug, String id);
+
     List<Category> findByActiveTrueOrderByNameAsc();
 }

@@ -13,4 +13,6 @@ public interface ReviewRepository extends MongoRepository<Review, String> {
     Optional<Review> findByBusinessIdAndUserId(String businessId, String userId);
 
     boolean existsByBusinessIdAndUserId(String businessId, String userId);
+
+    Page<Review> findByHidden(boolean hidden, Pageable pageable);
 }

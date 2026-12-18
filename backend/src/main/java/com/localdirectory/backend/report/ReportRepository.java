@@ -9,4 +9,6 @@ public interface ReportRepository extends MongoRepository<Report, String> {
     Page<Report> findByStatus(ReportStatus status, Pageable pageable);
 
     long countByStatus(ReportStatus status);
+
+    boolean existsByReporterIdAndTargetTypeAndTargetId(String reporterId, ReportTargetType targetType, String targetId);
 }

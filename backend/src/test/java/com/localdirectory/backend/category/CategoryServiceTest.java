@@ -1,5 +1,6 @@
 package com.localdirectory.backend.category;
 
+import com.localdirectory.backend.business.BusinessRepository;
 import com.localdirectory.backend.exception.ConflictException;
 import com.localdirectory.backend.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ class CategoryServiceTest {
 
     @Mock
     private CategoryRepository categoryRepository;
+    @Mock
+    private BusinessRepository businessRepository;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -95,5 +98,45 @@ class CategoryServiceTest {
         verify(categoryRepository).save(captor.capture());
         assertThat(captor.getValue().getName()).isEqualTo("Cafes");
         assertThat(response.slug()).isEqualTo("cafes");
+    }
+
+    @Test
+    void updateRejectsDuplicateSlug() {
+        Category current = category("Cafes", "cafes", true);
+        current.setId("c1");
+        when(categoryRepository.findById("c1")).thenReturn(Optional.of(current));
+        when(categoryRepository.existsBySlugAndIdNot("restaurants", "c1")).thenReturn(true);
+
+        assertThatThrownBy(() -> categoryService.update("c1",
+                new CategoryRequest("Restaurants", "restaurants", null)))
+                .isInstanceOf(ConflictException.class);
+        verify(categoryRepository, never()).save(any());
+    }
+
+    @Test
+    void deactivateSoftDisablesCategoryWithoutRemovingIt() {
+        Category current = category("Cafes", "cafes", true);
+        current.setId("c1");
+        when(categoryRepository.findById("c1")).thenReturn(Optional.of(current));
+        when(categoryRepository.save(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CategoryResponse response = categoryService.setActive("c1", false);
+
+        assertThat(response.active()).isFalse();
+        verify(categoryRepository).save(current);
+    }
+
+    @Test
+    void updatePreventsChangingSlugWhenBusinessesUseCategory() {
+        Category current = category("Cafes", "cafes", true);
+        current.setId("c1");
+        when(categoryRepository.findById("c1")).thenReturn(Optional.of(current));
+        when(categoryRepository.existsBySlugAndIdNot("coffee", "c1")).thenReturn(false);
+        when(businessRepository.existsByCategorySlug("cafes")).thenReturn(true);
+
+        assertThatThrownBy(() -> categoryService.update("c1",
+                new CategoryRequest("Coffee", "coffee", null)))
+                .isInstanceOf(ConflictException.class);
+        verify(categoryRepository, never()).save(any());
     }
 }

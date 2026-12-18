@@ -15,9 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminBusinessController {
 
     private final AdminBusinessService adminBusinessService;
+    private final BusinessStatusNotifier businessStatusNotifier;
 
-    public AdminBusinessController(AdminBusinessService adminBusinessService) {
+    public AdminBusinessController(AdminBusinessService adminBusinessService,
+                                   BusinessStatusNotifier businessStatusNotifier) {
         this.adminBusinessService = adminBusinessService;
+        this.businessStatusNotifier = businessStatusNotifier;
     }
 
     @GetMapping
@@ -30,6 +33,9 @@ public class AdminBusinessController {
     @PatchMapping("/{id}/status")
     public AdminBusinessResponse changeStatus(@PathVariable String id,
                                               @Valid @RequestBody StatusChangeRequest request) {
-        return adminBusinessService.changeStatus(id, request);
+        AdminBusinessResponse response = adminBusinessService.changeStatus(id, request);
+        businessStatusNotifier.notifyStatus(response.ownerId(), response.name(),
+                response.status(), response.rejectionReason());
+        return response;
     }
 }

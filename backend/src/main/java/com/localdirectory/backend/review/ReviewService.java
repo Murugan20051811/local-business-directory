@@ -63,6 +63,17 @@ public class ReviewService {
     public PageResponse<ReviewResponse> listForBusiness(String businessId, int page, int size) {
         findPublicBusiness(businessId);
 
+        return listVisibleReviews(businessId, page, size);
+    }
+
+    public PageResponse<ReviewResponse> listForOwner(User owner, String businessId, int page, int size) {
+        businessRepository.findById(businessId)
+                .filter(business -> owner.getId().equals(business.getOwnerId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Business not found"));
+        return listVisibleReviews(businessId, page, size);
+    }
+
+    private PageResponse<ReviewResponse> listVisibleReviews(String businessId, int page, int size) {
         Pageable pageable = PageRequest.of(
                 Math.max(0, page),
                 Math.min(Math.max(1, size), MAX_PAGE_SIZE),

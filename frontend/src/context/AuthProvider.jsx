@@ -19,6 +19,15 @@ export default function AuthProvider({ children }) {
     setAuth(null);
   }, []);
 
+  const updateUser = useCallback((user) => {
+    setAuth((current) => {
+      if (!current) return current;
+      const updatedAuth = { ...current, user };
+      saveAuth(updatedAuth);
+      return updatedAuth;
+    });
+  }, []);
+
   useEffect(() => {
     setUnauthorizedHandler(signOut);
     return () => setUnauthorizedHandler(null);
@@ -30,8 +39,9 @@ export default function AuthProvider({ children }) {
       isLoggedIn: Boolean(auth?.token),
       signIn,
       signOut,
+      updateUser,
     }),
-    [auth, signIn, signOut]
+    [auth, signIn, signOut, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
