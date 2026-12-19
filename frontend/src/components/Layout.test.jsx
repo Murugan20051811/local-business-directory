@@ -3,9 +3,9 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Layout from "./Layout";
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+const { warmUpServer } = vi.hoisted(() => ({ warmUpServer: vi.fn() }));
 
-vi.mock("../services/api", () => ({ default: { get } }));
+vi.mock("../services/serverWarmup", () => ({ warmUpServer }));
 vi.mock("../hooks/useAuth", () => ({
   default: () => ({ user: null, isLoggedIn: false, signOut: vi.fn() }),
 }));
@@ -29,18 +29,18 @@ describe("Layout server wake-up message", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    get.mockReset();
+    warmUpServer.mockReset();
   });
 
   it("shows a banner for a slow health check and hides it when the check finishes", async () => {
-    let resolveHealth;
-    get.mockReturnValue(new Promise((resolve) => {
-      resolveHealth = resolve;
+    let resolveWarmup;
+    warmUpServer.mockReturnValue(new Promise((resolve) => {
+      resolveWarmup = resolve;
     }));
 
     renderLayout();
 
-    expect(get).toHaveBeenCalledWith("/health", { timeout: 90000 });
+    expect(warmUpServer).toHaveBeenCalledOnce();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     await act(async () => {
@@ -52,14 +52,14 @@ describe("Layout server wake-up message", () => {
     );
 
     await act(async () => {
-      resolveHealth({ data: { status: "UP" } });
+      resolveWarmup(true);
     });
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("does not show the banner when the health check fails before the delay", async () => {
-    get.mockRejectedValue(new Error("Server unavailable"));
+    warmUpServer.mockResolvedValue(false);
 
     renderLayout();
     await act(async () => {});

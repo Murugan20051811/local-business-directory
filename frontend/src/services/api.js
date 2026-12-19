@@ -1,5 +1,6 @@
 import axios from "axios";
 import { loadAuth } from "./authStorage";
+import { warmUpServer } from "./serverWarmup";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -19,6 +20,21 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config;
+    const noAnswer = error.code === "ECONNABORTED" || !error.response;
+    if (config && noAnswer && config.method === "get" && !config._retried) {
+      config._retried = true;
+      if (await warmUpServer()) {
+        return api(config);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 api.interceptors.response.use(
   (response) => response,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import { warmUpServer } from "../services/serverWarmup";
 
 export default function useServerWakeup() {
   const [status, setStatus] = useState("checking");
@@ -10,8 +10,7 @@ export default function useServerWakeup() {
       if (!cancelled) setStatus((current) => (current === "checking" ? "waking" : current));
     }, 4000);
 
-    api.get("/health", { timeout: 90000 })
-      .catch(() => {})
+    warmUpServer()
       .finally(() => {
         clearTimeout(slowTimer);
         if (!cancelled) setStatus("ready");
