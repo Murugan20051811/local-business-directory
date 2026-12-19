@@ -19,6 +19,6 @@ Create a Vercel project using `frontend` as its root directory. Set `VITE_API_BA
 
 Set `APP_CORS_ALLOWED_ORIGINS` on Render to the exact deployed Vercel origin, then redeploy the API.
 
-## Deployment verification still required
+## Hosted deployment verification still required
 
-This repository's local tests do not verify external accounts or hosted infrastructure. Before production use, verify Atlas connectivity, Render health, Vercel deep-link refresh, CORS, registration/login, search, map, reviews, and owner/admin flows using non-production test accounts. The Docker image also needs a build/run check on a machine with Docker installed.
+The Docker image was built and run locally against a temporary MongoDB 8.0 container; `/api/v1/health` reported both the service and database as `UP`. This local check does not verify external accounts or hosted infrastructure. Before production use, verify Atlas connectivity, Render health, Vercel deep-link refresh, CORS, registration/login, search, map, reviews, and owner/admin flows using non-production test accounts.

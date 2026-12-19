@@ -15,7 +15,7 @@ These are repeatable manual checks for a locally running backend and frontend. U
 | Live Cloudinary account upload/delete | NOT RUN | Requires a user-provided Cloudinary account URL |
 | Live email delivery | NOT RUN | Requires configured SMTP service |
 | Production Atlas/Render/Vercel workflows | NOT RUN | Requires deployment accounts and production settings; see [deployment guide](./deployment.md) |
-| Docker image build/run | NOT RUN | Docker CLI is unavailable in the implementation environment |
+| Docker image build/run | PASS | Built `local-business-directory-api:validation` and ran it as the non-root `app` user with temporary MongoDB 8.0; `/api/v1/health` returned `{"status":"UP","database":"UP"}` |
 
 ## User flows
 
