@@ -18,3 +18,11 @@ A community-focused platform for discovering and managing local businesses.
 `backend/Dockerfile`, `render.yaml`, `frontend/vercel.json`, and the environment examples provide deployment scaffolding. Set secrets in Render/Vercel rather than committing them. Configure `APP_CORS_ALLOWED_ORIGINS` to the exact deployed frontend origin and `VITE_API_BASE_URL` to the deployed API base URL.
 
 Local Docker validation requires Docker Desktop; hosted Atlas, Render, Vercel, Cloudinary, and SMTP verification require their respective user-owned accounts and credentials.
+
+## Live mobile Lighthouse
+
+| Date | Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---:|---:|---:|---:|
+| 2026-12-20 | [Deployed Home page](https://lbd-frontend.onrender.com/) | 93 | 100 | 100 | 100 |
+
+Measured with Chrome Lighthouse 13.9.1 in mobile mode after the backend health endpoint was awake. Scores can vary with Render wake-up time and network conditions.
