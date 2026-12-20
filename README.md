@@ -64,7 +64,7 @@ flowchart LR
 
 Requirements: JDK 21, Node 22+, a MongoDB Atlas cluster.
 
-Backend (`backend/`): set `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`, `APP_CORS_ALLOWED_ORIGINS`, `CLOUDINARY_URL`, optionally `ADMIN_EMAIL` and `ADMIN_PASSWORD` (first start only). From the repository root:
+Backend (`backend/`): set `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`, `APP_CORS_ALLOWED_ORIGINS` and `CLOUDINARY_URL`. From the repository root:
 
 ```powershell
 cd backend
@@ -85,11 +85,6 @@ npm run dev
 From `backend/`: `./mvnw clean verify` (186 tests). From `frontend/`: `npm test` and `npm run lint`.
 
 Live mobile Lighthouse on the Home page (2026-12-20): Performance 93 | Accessibility 100 | Best Practices 100 | SEO 100. Scores vary with Render wake-up time and network conditions.
-
-## Demo accounts
-
-- User: No public throwaway account is configured; register a test USER account.
-- Owner: No public throwaway account is configured; register a test OWNER account.
 
 ## Known limits
 
