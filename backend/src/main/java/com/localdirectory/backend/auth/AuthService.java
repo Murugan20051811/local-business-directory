@@ -1,6 +1,7 @@
 package com.localdirectory.backend.auth;
 
 import com.localdirectory.backend.exception.ConflictException;
+import com.localdirectory.backend.exception.TooManyRequestsException;
 import com.localdirectory.backend.exception.UnauthorizedException;
 import com.localdirectory.backend.user.Role;
 import com.localdirectory.backend.user.User;
@@ -18,12 +19,15 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private final String dummyHash;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+                       LoginAttemptLimiter loginAttemptLimiter) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginAttemptLimiter = loginAttemptLimiter;
         this.dummyHash = passwordEncoder.encode("not-a-real-password");
     }
 
@@ -45,6 +49,9 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (loginAttemptLimiter.isBlocked(email)) {
+            throw new TooManyRequestsException("Too many login attempts. Try again later.");
+        }
         User user = userRepository.findByEmail(email).orElse(null);
 
         // Always run one BCrypt comparison, so unknown emails take about as long as wrong passwords.
@@ -52,9 +59,11 @@ public class AuthService {
         boolean passwordMatches = passwordEncoder.matches(request.password(), hashToCheck);
 
         if (user == null || !passwordMatches || !user.isEnabled()) {
+            loginAttemptLimiter.recordFailure(email);
             throw new UnauthorizedException(LOGIN_ERROR);
         }
 
+        loginAttemptLimiter.clearFailures(email);
         return new AuthResponse(
                 jwtService.generateToken(user),
                 "Bearer",

@@ -3,6 +3,7 @@ package com.localdirectory.backend.auth;
 import com.localdirectory.backend.config.SecurityConfig;
 import com.localdirectory.backend.config.SecurityErrorHandler;
 import com.localdirectory.backend.exception.UnauthorizedException;
+import com.localdirectory.backend.exception.TooManyRequestsException;
 import com.localdirectory.backend.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,5 +81,17 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.email").exists())
                 .andExpect(jsonPath("$.fieldErrors.password").exists());
+    }
+
+    @Test
+    void login_returns429WhenAttemptLimitIsReached() throws Exception {
+        when(authService.login(any(LoginRequest.class)))
+                .thenThrow(new TooManyRequestsException("Too many login attempts. Try again later."));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"asha@example.com\",\"password\":\"wrong\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("Too many login attempts. Try again later."));
     }
 }

@@ -14,6 +14,15 @@ describe("errorMessage", () => {
     })).toBe("Your session has expired. Please sign in again.");
   });
 
+  it("shows the backend message when login is rate limited", () => {
+    expect(errorMessage({
+      response: {
+        status: 429,
+        data: { message: "Too many login attempts. Try again later." },
+      },
+    })).toBe("Too many login attempts. Try again later.");
+  });
+
   it("keeps the existing backend-down network message", () => {
     expect(errorMessage({ code: "ERR_NETWORK" }))
       .toBe("Cannot reach the server. Is the backend running?");

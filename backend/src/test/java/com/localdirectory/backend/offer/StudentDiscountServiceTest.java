@@ -15,6 +15,7 @@ class StudentDiscountServiceTest {
         Offer o = new Offer();
         o.setActive(active);
         o.setStudentOnly(studentOnly);
+        o.setStartDate(Instant.parse("2026-01-01T00:00:00Z"));
         o.setEndDate(Instant.parse(end));
         return o;
     }
@@ -48,5 +49,13 @@ class StudentDiscountServiceTest {
     @Test
     void anOfferEndingExactlyNowDoesNotCount() {
         assertThat(StudentDiscountService.latestEnd(List.of(offer(true, true, "2026-12-14T00:00:00Z")), NOW)).isNull();
+    }
+
+    @Test
+    void upcomingOfferDoesNotCountTowardTheDiscountFlag() {
+        Offer upcoming = offer(true, true, "2027-06-30T00:00:00Z");
+        upcoming.setStartDate(Instant.parse("2026-12-15T00:00:00Z"));
+
+        assertThat(StudentDiscountService.latestEnd(List.of(upcoming), NOW)).isNull();
     }
 }

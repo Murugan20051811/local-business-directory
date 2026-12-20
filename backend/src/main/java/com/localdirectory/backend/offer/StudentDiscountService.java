@@ -37,6 +37,7 @@ public class StudentDiscountService {
         return offers.stream()
                 .filter(Offer::isActive)
                 .filter(Offer::isStudentOnly)
+                .filter(offer -> !offer.getStartDate().isAfter(now))
                 .map(Offer::getEndDate)
                 .filter(end -> end.isAfter(now))
                 .max(Comparator.naturalOrder())

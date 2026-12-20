@@ -1,6 +1,7 @@
 package com.localdirectory.backend.auth;
 
 import com.localdirectory.backend.exception.ConflictException;
+import com.localdirectory.backend.exception.TooManyRequestsException;
 import com.localdirectory.backend.exception.UnauthorizedException;
 import com.localdirectory.backend.user.Role;
 import com.localdirectory.backend.user.User;
@@ -33,12 +34,14 @@ class AuthServiceTest {
     private JwtService jwtService;
 
     private AuthService authService;
+    private LoginAttemptLimiter loginAttemptLimiter;
 
     @BeforeEach
     void setUp() {
         // The AuthService constructor hashes a dummy password once.
         when(passwordEncoder.encode("not-a-real-password")).thenReturn("dummy-hash");
-        authService = new AuthService(userRepository, passwordEncoder, jwtService);
+        loginAttemptLimiter = new LoginAttemptLimiter();
+        authService = new AuthService(userRepository, passwordEncoder, jwtService, loginAttemptLimiter);
     }
 
     private User user(boolean enabled) {
@@ -143,5 +146,37 @@ class AuthServiceTest {
         assertThat(response.token()).isEqualTo("the-token");
         assertThat(response.tokenType()).isEqualTo("Bearer");
         assertThat(response.user().email()).isEqualTo("asha@example.com");
+    }
+
+    @Test
+    void login_blocksAfterFiveFailuresForTheSameNormalizedEmail() {
+        when(userRepository.findByEmail("asha@example.com")).thenReturn(Optional.of(user(true)));
+        when(passwordEncoder.matches("bad", "HASH")).thenReturn(false);
+
+        for (int attempt = 0; attempt < LoginAttemptLimiter.MAX_FAILURES; attempt++) {
+            assertThatThrownBy(() -> authService.login(new LoginRequest("Asha@Example.com", "bad")))
+                    .isInstanceOf(UnauthorizedException.class);
+        }
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("asha@example.com", "Passw0rd123")))
+                .isInstanceOf(TooManyRequestsException.class)
+                .hasMessage("Too many login attempts. Try again later.");
+
+        verify(userRepository, org.mockito.Mockito.times(LoginAttemptLimiter.MAX_FAILURES))
+                .findByEmail("asha@example.com");
+    }
+
+    @Test
+    void login_successClearsPreviousFailures() {
+        loginAttemptLimiter.recordFailure("asha@example.com");
+        User user = user(true);
+        when(userRepository.findByEmail("asha@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Passw0rd123", "HASH")).thenReturn(true);
+        when(jwtService.generateToken(user)).thenReturn("the-token");
+        when(jwtService.lifetimeSeconds()).thenReturn(3600L);
+
+        authService.login(new LoginRequest("asha@example.com", "Passw0rd123"));
+
+        assertThat(loginAttemptLimiter.isBlocked("asha@example.com")).isFalse();
     }
 }

@@ -30,6 +30,19 @@ These are repeatable manual checks for a locally running backend and frontend. U
 | ADMIN | Open dashboard and approval queue | Stats aggregate; approve/reject/suspend transitions enforce reasons and conflicts | Backend/frontend tests; stats endpoint live-tested |
 | ADMIN | Manage users, categories, reviews and reports | Safe user fields, self-disable protection, uniqueness and moderation rules hold | Backend service/controller tests; manual |
 | USER or OWNER | Visit admin routes/API | Frontend redirects and backend returns 403 | Role guard and controller tests |
+| USER | Call `/api/v1/admin/stats` with a USER token | API returns 403 | Reported live API check; not independently re-run in this implementation |
+| OWNER | Request another owner's business ID | API returns 404, hiding resource ownership | Reported live API check; not independently re-run in this implementation |
+| Unauthenticated | Call `/api/v1/owner/businesses` | API returns 401 | Independently verified against the live API on 2026-12-20 |
+
+## Design-limit decisions
+
+| Limit | Decision | Rationale / follow-up |
+|---|---|---|
+| Keyword search inside a radius uses an unindexed contains-regex | Document and monitor | The geographic radius narrows candidates, while a general contains search is not served by a normal MongoDB text index. Profile query latency and consider a dedicated search index if usage grows. |
+| `rejectionReason` also stores suspension reasons | Document for now | This field is already used by the business responses and persisted records. Splitting it needs an API/schema migration; retain the shared field until that migration is designed. |
+| Upcoming student offers counted toward the discount flag | Fixed | Student-discount aggregation now excludes offers whose start date is in the future. |
+| The 22 m pin-move tolerance allows slow cumulative moves | Document as a known integrity risk | Each edit is compared with the current pin, so repeated small changes can move a listing without triggering review. A durable original-location anchor and migration are needed to prevent cumulative movement safely. |
+| Login had no brute-force limit | Fixed, with a lockout trade-off | Login now permits five failed attempts per normalized email in a rolling 15-minute window, then returns HTTP 429. A successful login clears the failures, and the login form displays the server's 429 message. Anyone can intentionally lock an account, including an admin, until failures expire. The counter is process-local and resets on restart; use shared storage before scaling to multiple backend instances. |
 
 ## Failure scenarios
 
